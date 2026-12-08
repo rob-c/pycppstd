@@ -742,6 +742,16 @@ class function_template:
     def __getitem__(self, arguments: Any) -> Callable[..., Any]:
         return self.function
 
+    def __get__(self, instance: Any, owner: type | None = None) -> Any:
+        if instance is None:
+            return self
+        bound = (
+            self.function.__get__(instance, owner)
+            if hasattr(self.function, "__get__")
+            else functools.partial(self.function, instance)
+        )
+        return function_template(bound)
+
 
 def for_each_range(
     container: Any, start: Any, stop: Any, action: Callable[[Any], Any], references: bool = True

@@ -25,13 +25,18 @@ from .strings import npos as _npos
 #: otherwise shadow in this module, where ``integral_constant`` hashes its value.
 _builtin_hash = hash
 
-__all__ = ["numeric_limits", "remove", "smart_pointer", "rand", "srand", "RAND_MAX",
+__all__ = ["numeric_limits", "remove", "getenv", "smart_pointer", "rand", "srand", "RAND_MAX",
            "complex_type", "atomic_type", "integral_constant", "true_type", "false_type"]
 
 #: ``RAND_MAX``: the largest number ``rand`` gives.
 RAND_MAX = 0x7FFFFFFF
 #: ``rand``'s state: the last number it gave, or the seed.
 _RAND_STATE = [1]
+
+
+def getenv(name: Any) -> str | None:
+    """``std::getenv``: the environment variable's value, or ``None`` (null) if unset."""
+    return os.environ.get(str(name))
 
 
 def srand(seed: Any) -> None:
