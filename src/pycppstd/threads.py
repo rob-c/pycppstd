@@ -89,6 +89,10 @@ class thread:
     def detach(self) -> None:
         self._thread = None
 
+    def __deepcopy__(self, memo: Any) -> thread:
+        """``std::thread`` is move-only: storing into a container moves the handle."""
+        return self
+
     def get_id(self) -> int:
         return (self._thread.ident or 0) if self._thread is not None else 0
 

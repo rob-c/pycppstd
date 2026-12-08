@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycppstd"
-version = "1.1.0"
+version = "1.2.0"
 description = "C++'s standard library behaviours in Python: containers with value semantics, streams, printf, filesystem, chrono, cmath"
 readme = "README.md"
 requires-python = ">=3.10"

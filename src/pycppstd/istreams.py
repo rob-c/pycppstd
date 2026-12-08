@@ -70,8 +70,11 @@ class istream:
         """``fail()``: whether a read has run out of input or found none of its kind."""
         return self._failed
 
-    def getline(self, delimiter: Any = "\n") -> str:
-        """``std::getline(stream, line[, delimiter])``: the text up to the next delimiter."""
+    def getline(self, *args: Any) -> Any:
+        """``std::getline(stream, line[, delim])`` and ``stream.getline(buf, count[, delim])``."""
+        if len(args) >= 2:
+            return self._getline_into(args[0], int(args[1]), args[2] if len(args) > 2 else "\n")
+        delimiter = args[0] if args else "\n"
         if self._at >= len(self._text):
             self._failed = True
             return ""
@@ -81,6 +84,28 @@ class istream:
         line = self._text[self._at : end]
         self._at = end + 1
         return line
+
+    def _getline_into(self, target: Any, count: int, delimiter: Any) -> istream:
+        """``istream::getline(char* s, streamsize n[, char delim])``: read into ``target``."""
+        line = self.getline(delimiter)
+        if not self._failed:
+            limit = max(0, count - 1)
+            text = line[:limit]
+            if hasattr(target, "assign"):
+                target.assign(text)
+            elif hasattr(target, "value"):
+                target.value = text
+            elif isinstance(target, bytearray):
+                encoded = text.encode("utf-8")
+                target[: len(encoded)] = encoded
+                if len(encoded) < len(target):
+                    target[len(encoded)] = 0
+            elif isinstance(target, list):
+                chars = list(text)
+                target[: len(chars)] = chars
+                if len(chars) < len(target):
+                    target[len(chars)] = "\0"
+        return self
 
     def rest(self) -> str:
         """What ``std::istreambuf_iterator`` s over the stream read: all that is left of it."""
